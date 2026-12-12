@@ -38,6 +38,10 @@ The English JSON can contain `{"account":{"welcome":"Hello, {{name}}!"}}`. Keys 
 
 The provider reads its configuration when mounted. The active language changes when the selected dictionary is ready. `changeLanguage` resolves to `true` when the selection applies and `false` when it fails or a later selection supersedes it. On failure the previous language stays active and `error` is available through the hook.
 
+## Retrying a locale load
+
+Calling `changeLanguage()` again after a failed load runs the loader again. If an in-page retry must work across browsers, use a loader that fetches the JSON and throws on a failed HTTP response. Retry behavior for a failed dynamic import depends on the browser and the failure. [Vite troubleshooting](https://vite.dev/guide/troubleshooting#failed-to-fetch-dynamically-imported-module-error)
+
 ## Development
 
 Use Node.js 22 or newer.
