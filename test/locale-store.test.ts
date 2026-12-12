@@ -109,3 +109,27 @@ test('choosing the active locale supersedes a pending request', async () => {
   assert.equal(store.getSnapshot().language, 'en');
   assert.equal(store.getSnapshot().loadingLanguage, null);
 });
+
+test('rejects invalid JSON dictionaries without caching them', async () => {
+  const responses = ['[]', 'null', '{"account":{"welcome":42}}', '{"account":{"welcome":"Բարև"}}'];
+  let attempts = 0;
+  const store = createLocaleStore({
+    initialLanguage: 'en',
+    initialDictionary: { account: { welcome: 'Hello' } },
+    loaders: { hy: async () => JSON.parse(responses[attempts++]) },
+  });
+
+  for (let attempt = 0; attempt < 3; attempt++) {
+    assert.equal(await store.changeLanguage('hy'), false);
+    const snapshot = store.getSnapshot();
+    assert.equal(snapshot.language, 'en');
+    assert.equal(snapshot.loadingLanguage, null);
+    assert.equal(snapshot.t('account.welcome'), 'Hello');
+    assert.match(snapshot.error?.message ?? '', /Invalid dictionary for "hy"/);
+  }
+
+  assert.equal(await store.changeLanguage('hy'), true);
+  assert.equal(store.getSnapshot().language, 'hy');
+  assert.equal(store.getSnapshot().t('account.welcome'), 'Բարև');
+  assert.equal(attempts, responses.length);
+});

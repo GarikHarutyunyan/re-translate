@@ -2,11 +2,7 @@ export interface Dictionary {
   readonly [key: string]: string | Dictionary;
 }
 
-type VariableValue = string | number | boolean | null | undefined | Variables;
-
-export interface Variables {
-  readonly [key: string]: VariableValue;
-}
+export type Variables = object;
 
 export type Translate = (key: string, variables?: Variables) => string;
 

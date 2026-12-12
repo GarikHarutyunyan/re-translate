@@ -40,7 +40,7 @@ The provider reads its configuration when mounted. The active language changes w
 
 ## Retrying a locale load
 
-Calling `changeLanguage()` again after a failed load runs the loader again. If an in-page retry must work across browsers, use a loader that fetches the JSON and throws on a failed HTTP response. Retry behavior for a failed dynamic import depends on the browser and the failure. [Vite troubleshooting](https://vite.dev/guide/troubleshooting#failed-to-fetch-dynamically-imported-module-error)
+A locale loader must return a dictionary of nested objects with string values. Invalid dictionaries leave the current language active. Calling `changeLanguage()` again after a failed load runs the loader again. If an in-page retry must work across browsers, use a loader that fetches the JSON and throws on a failed HTTP response. Retry behavior for a failed dynamic import depends on the browser and the failure. [Vite troubleshooting](https://vite.dev/guide/troubleshooting#failed-to-fetch-dynamically-imported-module-error)
 
 ## Development
 

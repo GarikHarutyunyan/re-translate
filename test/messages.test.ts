@@ -37,3 +37,15 @@ test('ignores inherited dictionary and variable properties', () => {
   assert.equal(t('hidden'), 'hidden');
   assert.equal(t('label', variables), '{{hidden}}');
 });
+
+test('accepts interpolation values backed by TypeScript interfaces', () => {
+  interface User {
+    name: string;
+  }
+
+  const user: User = { name: 'Ani' };
+  const t = createTranslate({ nested: 'Hello, {{user.name}}!', direct: 'Hello, {{name}}!' }, {});
+
+  assert.equal(t('nested', { user }), 'Hello, Ani!');
+  assert.equal(t('direct', user), 'Hello, Ani!');
+});

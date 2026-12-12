@@ -17,6 +17,13 @@ export interface TranslationState {
   t: Translate;
 }
 
+function isDictionary(value: unknown): value is Dictionary {
+  return value !== null
+    && typeof value === 'object'
+    && !Array.isArray(value)
+    && Object.values(value).every((entry: unknown) => typeof entry === 'string' || isDictionary(entry));
+}
+
 export function createLocaleStore({
   initialLanguage,
   initialDictionary,
@@ -49,6 +56,9 @@ export function createLocaleStore({
     const request = Promise.resolve()
       .then(loader)
       .then((dictionary) => {
+        if (!isDictionary(dictionary)) {
+          throw new Error(`Invalid dictionary for "${language}". Expected an object with string translations.`);
+        }
         dictionaries.set(language, dictionary);
         return dictionary;
       })
