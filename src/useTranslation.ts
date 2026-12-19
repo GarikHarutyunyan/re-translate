@@ -1,20 +1,14 @@
-import { useContext, useSyncExternalStore } from 'react';
+import { useContext } from 'react';
 
 import { TranslationContext } from './TranslationProvider/TranslationProvider';
-import type { ITranslationState } from './locale-store';
-
-export interface ITranslation extends ITranslationState {
-  changeLanguage(language: string): Promise<boolean>;
-}
+import type { ITranslation } from './translation.types';
 
 export const useTranslation = (): ITranslation => {
-  const store = useContext(TranslationContext);
+  const translation = useContext(TranslationContext);
 
-  if (!store) {
+  if (!translation) {
     throw new Error('useTranslation must be used inside a TranslationProvider.');
   }
 
-  const snapshot = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
-
-  return { ...snapshot, changeLanguage: store.changeLanguage };
+  return translation;
 };
