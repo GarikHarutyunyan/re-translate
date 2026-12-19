@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+
 import { createLocaleStore } from '../src/locale-store';
-import type { Dictionary } from '../src/messages';
+import type { IDictionary } from '../src/messages';
 
 test('loads only the requested locale and reuses the cached dictionary', async () => {
   const calls: string[] = [];
@@ -39,8 +40,8 @@ test('loads only the requested locale and reuses the cached dictionary', async (
 });
 
 test('deduplicates pending imports and applies only the latest selection', async () => {
-  let resolveArmenian!: (dictionary: Dictionary) => void;
-  const armenian = new Promise<Dictionary>((resolve) => {
+  let resolveArmenian!: (dictionary: IDictionary) => void;
+  const armenian = new Promise<IDictionary>((resolve) => {
     resolveArmenian = resolve;
   });
   let loads = 0;
@@ -52,7 +53,9 @@ test('deduplicates pending imports and applies only the latest selection', async
         loads++;
         return armenian;
       },
-      fr: async () => ({ hello: 'Bonjour' }),
+      fr: async () => {
+        return { hello: 'Bonjour' };
+      },
     },
   });
 
@@ -78,7 +81,10 @@ test('keeps the active locale on failure and retries the next selection', async 
     initialDictionary: { title: 'Hello' },
     loaders: {
       hy: async () => {
-        if (attempts++ === 0) throw failure;
+        if (attempts++ === 0) {
+          throw failure;
+        }
+
         return { title: 'Բարև' };
       },
     },
@@ -100,7 +106,11 @@ test('choosing the active locale supersedes a pending request', async () => {
   const store = createLocaleStore({
     initialLanguage: 'en',
     initialDictionary: {},
-    loaders: { hy: async () => ({}) },
+    loaders: {
+      hy: async () => {
+        return {};
+      },
+    },
   });
 
   const pending = store.changeLanguage('hy');
@@ -116,7 +126,11 @@ test('rejects invalid JSON dictionaries without caching them', async () => {
   const store = createLocaleStore({
     initialLanguage: 'en',
     initialDictionary: { account: { welcome: 'Hello' } },
-    loaders: { hy: async () => JSON.parse(responses[attempts++]) },
+    loaders: {
+      hy: async () => {
+        return JSON.parse(responses[attempts++]);
+      },
+    },
   });
 
   for (let attempt = 0; attempt < 3; attempt++) {

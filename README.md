@@ -4,34 +4,46 @@ Lightweight React localization with lazy-loaded JSON dictionaries.
 
 ```tsx
 import { TranslationProvider, useTranslation } from 're-translate';
+
 import en from './locales/en.json';
 
-function Welcome() {
+const loaders = {
+  hy: async () => {
+    const { default: messages } = await import('./locales/hy.json');
+
+    return messages;
+  },
+};
+
+const Welcome = () => {
   const { t, language, changeLanguage, loadingLanguage, error } = useTranslation();
+  const welcomeMessage = t('account.welcome', { name: 'Ani' });
+  const isArmenianDisabled = language === 'hy' || loadingLanguage === 'hy';
+  const hasError = error !== null;
+  const errorMessage = error?.message;
+
+  const handleArmenianClick = () => {
+    void changeLanguage('hy');
+  };
 
   return (
     <>
-      <p>{t('account.welcome', { name: 'Ani' })}</p>
-      <button disabled={language === 'hy' || loadingLanguage === 'hy'}
-        onClick={() => void changeLanguage('hy')}>
+      <p>{welcomeMessage}</p>
+      <button disabled={isArmenianDisabled} onClick={handleArmenianClick}>
         Հայերեն
       </button>
-      {error && <p role="alert">{error.message}</p>}
+      {hasError && <p role="alert">{errorMessage}</p>}
     </>
   );
-}
+};
 
-export function App() {
+export const App = () => {
   return (
-    <TranslationProvider
-      initialLanguage="en"
-      initialDictionary={en}
-      loaders={{ hy: () => import('./locales/hy.json').then(({ default: messages }) => messages) }}
-    >
+    <TranslationProvider initialLanguage="en" initialDictionary={en} loaders={loaders}>
       <Welcome />
     </TranslationProvider>
   );
-}
+};
 ```
 
 The English JSON can contain `{"account":{"welcome":"Hello, {{name}}!"}}`. Keys use dot paths. When a key is missing, the fallback dictionary is checked before returning the key. The initial dictionary is the default fallback. Missing variables stay visible as placeholders.

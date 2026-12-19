@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+
 import { createTranslate } from '../src/messages';
 
 test('resolves nested text, fallbacks, and intentionally empty strings', () => {
@@ -39,11 +40,11 @@ test('ignores inherited dictionary and variable properties', () => {
 });
 
 test('accepts interpolation values backed by TypeScript interfaces', () => {
-  interface User {
+  interface IUser {
     name: string;
   }
 
-  const user: User = { name: 'Ani' };
+  const user: IUser = { name: 'Ani' };
   const t = createTranslate({ nested: 'Hello, {{user.name}}!', direct: 'Hello, {{name}}!' }, {});
 
   assert.equal(t('nested', { user }), 'Hello, Ani!');
